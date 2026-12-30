@@ -2,6 +2,28 @@
 
 Markbook turns subject marks into a live report card. It runs locally with Python, Flask, Jinja and SQLite. The browser and terminal use the same grading functions. No API key or build step is needed.
 
+<p align="center">
+  <img src="./images/Screenshot 2026-12-30 164837.png" alt="Markbook Dashboard" width="900">
+</p>
+<p align="center">
+  <img src="./images/Screenshot 2026-12-30 220439.png" alt="Markbook Dashboard" width="900">
+</p>
+<p align="center">
+  <img src="./images/Screenshot 2026-12-30 220515.png" alt="Markbook Dashboard" width="900">
+</p>
+<p align="center">
+  <img src="./images/Screenshot 2026-12-30 220823.png" alt="Markbook Dashboard" width="900">
+</p>
+<p align="center">
+  <img src="./images/Screenshot 2026-12-30 220837.png" alt="Markbook Dashboard" width="900">
+</p>
+<p align="center">
+  <img src="./images/Screenshot 2026-12-30 220841.png" alt="Markbook Dashboard" width="900">
+</p>
+<p align="center">
+  <img src="./images/Screenshot 2026-12-30 220851.png" alt="Markbook Dashboard" width="900">
+</p>
+
 ## Run locally
 
 Install **Python 3.10 or newer** and extract the ZIP. On Windows, double-click **Start Markbook.bat** to set up the virtual environment and start Flask. The first setup needs internet access to install packages.
