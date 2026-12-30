@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="heading">
+    <h1>Import reports</h1>
+    <a class="button outline" href="/saved">Saved reports</a>
+  </div>
+  <div class="workspace">
+    <form class="sheet" method="post" action="/import" enctype="multipart/form-data">
+      <h2>Choose a CSV</h2>
+      <p class="fine">Each valid row creates a new report. Uploading the same rows again creates copies.</p>
+      <label>UTF-8 CSV file
+        <input type="file" name="file" accept=".csv,text/csv">
+      </label>
+      <p class="fine">Use one row per student and exam. Leave the roll number blank if unknown.</p>
+      <button class="button primary">Import CSV</button>
+    </form>
+    <section class="paper">
+      {% if count is not none %}
+        <h2 role="status">{{ count }} {{ 'report' if count == 1 else 'reports' }} imported</h2>
+        {% if rejected %}
+          <p class="fine">Correct the issues below and upload only the rejected rows with the original header.</p>
+          <ul class="error">{% for reason in rejected %}<li>{{ reason }}</li>{% endfor %}</ul>
+        {% else %}
+          <p class="fine">All rows were accepted. Open Saved reports to review the results.</p>
+        {% endif %}
+      {% else %}
+        <h2>File format</h2>
+        <p class="fine">Start with Student, Roll and Term, then add a column for each subject.</p>
+        <p><code>Student,Roll,Term,Math,Art<br>Tara,007,Mid-term,82.5,75<br>Tara,007,Final,90,-</code></p>
+        <p class="fine">Use Mid-term or Final. Enter marks from 0 to 100, or a hyphen (-) for a subject the student did not take. A blank mark is an error.</p>
+        <p><a class="button outline" href="/sample.csv" download>Download sample CSV</a></p>
+      {% endif %}
+    </section>
+  </div>
+{% endblock %}

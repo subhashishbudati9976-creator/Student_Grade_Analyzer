@@ -1,0 +1,41 @@
+<div class="report-title">
+  <h2>Report card</h2>
+  {% if report %}<span class="{{ report.status|lower }}" id="status">{{ report.status }}</span>{% endif %}
+</div>
+{% if report %}
+  <div class="print-only">{{ report.student }} {% if report.roll %}· Roll {{ report.roll }}{% endif %} · {{ report.term }}</div>
+  <div class="metrics">
+<div class="metric"><div class="grade"><strong id="grade">{{ report.grade }}</strong><svg viewBox="0 0 99 82" aria-hidden="true"><path d="M81 13C56-6 8 9 5 41-1 87 79 92 92 49 103 14 57-4 25 14 4 25-1 50 15 66 29 80 64 81 82 61"/></svg></div><span>Grade</span></div>
+    <div class="metric"><strong id="average">{{ report.average|num }}<small>%</small></strong><span>Average</span></div>
+    <div class="metric"><strong id="total" class="{{ 'wide' if (report.total|num)|length > 4 or report.maximum >= 1000 }}">{{ report.total|num }}<small>/ {{ report.maximum }}</small></strong><span>Total marks</span></div>
+  </div>
+  <div class="breakdown">
+    <h3>Subject breakdown</h3>
+    <div id="bars">
+      {% for row in report.subjects %}
+        <div class="bar {{ 'failed' if row.status == 'FAIL' }}">
+          <span>{{ row.name }}</span>
+          <div class="track" aria-hidden="true"><div class="fill" style="width:{{ row.mark|num }}%"></div></div>
+          <b>{{ row.mark|num }}</b>
+          <span class="verdict">{{ row.grade }} · {{ row.status|title }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="insights">
+    {% if report.strongest == report.weakest %}
+      <p>{{ 'One subject recorded.' if report.subjects|length == 1 else 'All subjects are tied.' }}</p>
+    {% else %}
+      <p><b>Strongest</b> {{ report.strongest|join(', ') }}</p>
+      <p><b>Weakest</b> {{ report.weakest|join(', ') }}</p>
+    {% endif %}
+    <p class="target">{{ advice(report, g.scale) }}</p>
+  </div>
+  <div class="signatures print-only"><span>Teacher signature</span><span>Parent or guardian signature</span></div>
+{% else %}
+  <div class="empty">
+    <svg class="icon"><use href="#i-book"/></svg>
+    <h3>Ready for marks</h3>
+    <p>Complete the student name and each subject to see the report.</p>
+  </div>
+{% endif %}

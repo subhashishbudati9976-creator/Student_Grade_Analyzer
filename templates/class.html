@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="heading">
+    <h1>Class view</h1>
+    <nav class="switch" aria-label="Exam">
+      {% for exam in terms %}
+        <a href="/class?term={{ exam }}" {% if exam == term %}aria-current="page"{% endif %}>{{ exam }}</a>
+      {% endfor %}
+    </nav>
+  </div>
+  {% if summary.ranking %}
+    <div class="workspace overview">
+      <section class="sheet">
+        <h2>{{ term }} ranking</h2>
+        <p class="fine">Each student’s latest report counts once. Equal averages share a rank.</p>
+        <table>
+          <thead><tr><th>Rank</th><th>Student</th><th>Average</th><th>Grade</th></tr></thead>
+          <tbody>
+            {% for r in summary.ranking %}
+              <tr>
+                <td>{{ r.rank }}</td>
+                <td><a class="text-link" href="/report/{{ r.id }}">{{ r.student }}</a>
+                  {% if r.roll %}<small>Roll {{ r.roll }}</small>{% endif %}</td>
+                <td>{{ r.average|num }}%</td>
+                <td class="{{ 'error-text' if r.status == 'FAIL' }}">{{ r.grade }} · {{ r.status|title }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <h2 class="subhead">Subject toppers</h2>
+        <table>
+          <thead><tr><th>Subject</th><th>Student</th><th>Marks</th></tr></thead>
+          <tbody>
+            {% for row in summary.toppers %}
+              <tr><td>{{ row.subject }}</td><td>{{ row.students|join(', ') }}</td><td>{{ row.mark|num }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </section>
+      <section class="paper">
+        <div class="report-title"><h2>Class summary</h2></div>
+        <div class="metrics">
+          <div class="metric"><strong>{{ summary.ranking|length }}</strong><span>Students</span></div>
+          <div class="metric"><strong>{{ summary.average|num }}<small>%</small></strong><span>Average</span></div>
+          <div class="metric"><strong>{{ summary.pass_percentage|num }}<small>%</small></strong><span>Pass rate</span></div>
+        </div>
+        <h3 class="subhead">Grade distribution</h3>
+        {% for grade, count in summary.distribution.items() %}
+          <div class="bar distribution {{ 'failed' if grade == 'F' }}">
+            <span>{{ grade }}</span><progress value="{{ count }}" max="{{ summary.ranking|length }}" aria-label="Grade {{ grade }}"></progress><b>{{ count }}</b>
+          </div>
+        {% endfor %}
+        <p class="fine">Students are matched by roll number, or by name when no roll number is recorded.</p>
+      </section>
+    </div>
+  {% else %}
+    <section class="empty-list">
+      <h2>No {{ term }} reports yet</h2>
+      <p>Save a report for this exam or import a class from a CSV file.</p>
+      <a class="button primary" href="/import">Import CSV</a>
+    </section>
+  {% endif %}
+{% endblock %}

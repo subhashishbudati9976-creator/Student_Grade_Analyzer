@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="heading">
+    <h1>Saved reports</h1>
+    <div class="tools">
+      <a class="plain" href="/import">Import CSV</a>
+      <a class="plain" href="/export.csv">Export CSV</a>
+      <a class="button primary" href="/new"><svg class="icon"><use href="#i-plus"/></svg>New student</a>
+    </div>
+  </div>
+  <form class="search" method="get">
+    <input name="q" type="search" aria-label="Search reports" placeholder="Name, roll number or exam" value="{{ query }}">
+    <button class="button outline">Search</button>
+    {% if query %}<a class="plain" href="/saved">Clear</a>{% endif %}
+  </form>
+  <div id="savedList">
+    {% for r in reports %}
+      <article class="saved-row">
+        <div><h3>{{ r.student }}</h3><p>{% if r.roll %}Roll {{ r.roll }} · {% endif %}{{ r.term }} · #{{ r.id }}</p></div>
+        <div><b>{{ r.average|num }}% · {{ r.grade }} · {{ r.status }}</b><p>{{ r.total|num }} / {{ r.maximum }} marks</p></div>
+        <a class="button outline" href="/report/{{ r.id }}">Open &amp; edit</a>
+        <a class="plain" href="/compare/{{ r.id }}">Compare</a>
+        <form method="post" action="/report/{{ r.id }}/duplicate"><button class="plain">Duplicate</button></form>
+        <form method="post" action="/report/{{ r.id }}/delete" data-confirm="Delete {{ r.student }}’s {{ r.term }} report #{{ r.id }}?">
+          <button class="square" aria-label="Delete report {{ r.id }}" title="Delete"><svg class="icon"><use href="#i-trash"/></svg></button>
+        </form>
+      </article>
+    {% else %}
+      <div class="empty-list"><h2>{{ 'No matching reports' if query else 'No saved reports yet' }}</h2>
+        <p>{{ 'Try a different name or roll number.' if query else 'Save a completed grade sheet to see it here.' }}</p></div>
+    {% endfor %}
+  </div>
+{% endblock %}

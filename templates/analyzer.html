@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% macro subject(row, i) %}
+<div class="entry">
+  <div class="subject">
+    <div class="name-box">
+      <span class="tile other" aria-hidden="true"><svg class="icon"><use href="#i-other"/></svg></span>
+      <input name="name" aria-label="Subject {{ i+1 }}" aria-describedby="name-{{ i }}" placeholder="Subject name" value="{{ row.name }}">
+    </div>
+    <div class="mark-box">
+      <input name="mark" aria-label="Marks for {{ row.name or 'subject ' ~ (i+1) }}" aria-describedby="mark-{{ i }}" inputmode="decimal" placeholder="–" value="{{ row.mark }}">
+      <span>/ 100</span>
+    </div>
+    <button type="button" class="square remove" aria-label="Remove {{ row.name or 'subject' }}"><svg class="icon"><use href="#i-close"/></svg></button>
+  </div>
+  <p class="error" id="name-{{ i }}">{{ errors.get('name-' ~ i, '') }}</p>
+  <p class="error" id="mark-{{ i }}">{{ errors.get('mark-' ~ i, '') }}</p>
+</div>
+{% endmacro %}
+{% block content %}
+  <div class="heading">
+        <h1 id="appTitle">Student grade <span class="accent">analyzer<svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 11Q77 -1 197 6M20 12Q109 4 180 9"/></svg><img src="/static/pencil.svg" alt=""></span></h1>
+    <div class="tools">
+      <a class="plain" id="reset" href="{{ request.full_path.rstrip('?') if request.method == 'GET' else '/' }}"><svg class="icon"><use href="#i-reset"/></svg>Reset</a>
+      <a class="button primary" href="/new"><svg class="icon"><use href="#i-plus"/></svg>New student</a>
+    </div>
+  </div>
+  <form id="editor" class="workspace" autocomplete="off" novalidate method="post" action="{{ url_for('save', report_id=report_id) }}">
+    <section class="sheet" aria-label="Student and subject details">
+      <div class="identity">
+        <label>Student name<input name="student" value="{{ data.student }}" placeholder="Enter name" aria-describedby="student"><span class="error" id="student">{{ errors.get('student','') }}</span></label>
+        <label>Roll number <span class="optional">(optional)</span><input name="roll" value="{{ data.roll }}" placeholder="e.g. 024" aria-describedby="roll"><span class="error" id="roll">{{ errors.get('roll','') }}</span></label>
+      </div>
+      <div class="section-head">
+        <h2>Subject marks</h2>
+        <button type="button" class="plain add" id="add"><svg class="icon"><use href="#i-plus"/></svg>Add subject</button>
+      </div>
+      <div class="column-titles" aria-hidden="true"><span>Subject</span><span>Marks</span></div>
+      <div id="rows">{% for row in data.subjects %}{{ subject(row, loop.index0) }}{% endfor %}</div>
+      <p class="error" id="subjects" role="alert">{{ errors.get('subjects','') }}</p>
+      <template id="blank">{{ subject({'name':'','mark':''}, 0) }}</template>
+      <label class="exam">Exam
+        <select name="term" aria-describedby="term">
+          {% for term in terms %}<option {% if term == data.term %}selected{% endif %}>{{ term }}</option>{% endfor %}
+        </select><span class="error" id="term">{{ errors.get('term','') }}</span>
+      </label>
+    </section>
+    <section class="paper" id="report" aria-label="Performance report">
+          <svg class="clip" viewBox="0 0 46 98" fill="none" stroke-linecap="round" aria-hidden="true">
+            <path id="wire" d="M32 18V12a10.5 10.5 0 0 0-21 0v61a13.5 13.5 0 0 0 27 0V31a7.5 7.5 0 0 0-15 0v38"/>
+            <use href="#wire" stroke="#77766b" stroke-width="4.5"/>
+            <use href="#wire" stroke="#c6c6ba" stroke-width="2.6"/>
+            <use href="#wire" stroke="#f4f2e7" stroke-width=".85" transform="translate(-.6 -.15)"/>
+          </svg>
+      <div id="result" aria-live="polite">{% include "_report.html" %}</div>
+      <div class="actions">
+        <button id="save" class="button primary" {% if not report %}disabled{% endif %}><svg class="icon"><use href="#i-save"/></svg>{{ 'Update report' if report_id else 'Save report' }}</button>
+        <button id="print" type="button" class="button outline" {% if not report %}disabled{% endif %}><svg class="icon"><use href="#i-print"/></svg>Print</button>
+      </div>
+    </section>
+  </form>
+{% endblock %}

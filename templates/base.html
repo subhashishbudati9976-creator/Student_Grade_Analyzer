@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Markbook · Student grade analyzer</title>
+  <link rel="icon" href="/static/markbook.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/print.css" media="print">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3.5 4v6h6M4 10a8.5 8.5 0 1 1 .4 5.3"/></symbol>
+    <symbol id="i-ruler" viewBox="0 0 24 24"><path d="M2 15.5 15.5 2 22 8.5 8.5 22Z M6 12l2.5 2.5M9.2 8.8l1.6 1.6M12.4 5.6l2.5 2.5M15.6 2.4l1.6 1.6"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4Z"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 8V3h12v5m0 9h2a2 2 0 0 0 2-2v-5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h2m0-4h12v8H6ZM18 10.6h.5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></symbol>
+    <symbol id="i-math" viewBox="0 0 24 24"><path d="M3 6.5h7M6.5 3v7M14 6.5h7M4 15l5 5m0-5-5 5m10-4.5h7m-7 4h7"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 4q5-1 10 2 5-3 10-2v15q-6-1-10 2-4-3-10-2ZM12 6v15"/></symbol>
+    <symbol id="i-flask" viewBox="0 0 24 24"><path d="M8 3h8M10 3v7l-6 9q-1 2 1.5 2h13Q21 21 20 19l-6-9V3M8 14q3-1 5 .2t4 0M10 17h.2"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M3 9h18M3 15h18"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><rect x="2" y="3.5" width="20" height="14" rx="2"/><path d="M8 21h8m-4-3v3M9 8l-3 2.5L9 13m6-5 3 2.5-3 2.5"/></symbol>
+    <symbol id="i-other" viewBox="0 0 24 24"><path d="m4 15 12-12q1-1 2 0l3 3q1 1 0 2L9 20l-6 1Zm9-9 5 5M4 15l5 5"/></symbol>
+  </svg>
+  <header class="masthead">
+    <div class="wrap topbar">
+      <a href="/" class="brand"><img src="/static/markbook.svg" width="43" height="39" alt="">Markbook</a>
+      <nav aria-label="Main">
+        <a href="/" {% if request.endpoint in ('home','new','open_report','save') %}aria-current="page"{% endif %}>Analyzer</a>
+        <a href="/saved" {% if request.endpoint == 'saved' %}aria-current="page"{% endif %}>Saved reports</a>
+        <a href="/class" {% if request.endpoint == 'class_view' %}aria-current="page"{% endif %}>Class view</a>
+      </nav>
+      <button class="plain rules" id="rules"><svg class="icon"><use href="#i-ruler"/></svg>Grading scale</button>
+    </div>
+  </header>
+  <main class="wrap">
+    {% for message in get_flashed_messages() %}<p class="message" role="status">{{ message }}</p>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+  <dialog id="scale" aria-labelledby="scaleTitle">
+    <div class="section-head">
+      <h2 id="scaleTitle">Grading scale</h2>
+      <button class="square" id="closeScale" aria-label="Close grading scale"><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+    <p>Enter the minimum percentage for each grade. The E cutoff is also the pass mark in every subject.</p>
+    <form action="/scale" method="post" id="scaleForm" novalidate>
+      {% for letter, cutoff in g.scale.items() %}
+        <label class="cutoff">{{ letter }}{% if letter == "E" %} · Pass mark{% endif %}
+          <input name="{{ letter }}" inputmode="numeric" value="{{ cutoff }}" aria-label="{{ letter }} minimum">
+        </label>
+      {% endfor %}
+      <p>F applies if any subject falls below the pass mark.</p>
+      <p class="fine">Grades use the unrounded average. Changes apply to saved reports and the terminal version.</p>
+      <p class="error" role="alert" id="scaleError"></p>
+      <div class="tools">
+        <button class="button primary" name="action" value="save">Apply scale</button>
+        <button class="plain" name="action" value="reset">Restore defaults</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
