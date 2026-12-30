@@ -6,9 +6,6 @@ Markbook turns subject marks into a live report card. It runs locally with Pytho
   <img src="./images/Screenshot 2026-12-30 164837.png" alt="Markbook Dashboard" width="900">
 </p>
 <p align="center">
-  <img src="./images/Screenshot 2026-12-30 220439.png" alt="Markbook Dashboard" width="900">
-</p>
-<p align="center">
   <img src="./images/Screenshot 2026-12-30 220515.png" alt="Markbook Dashboard" width="900">
 </p>
 <p align="center">
